@@ -18,7 +18,7 @@ export async function login(
   const password = formData.get('password')
 
   if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
-    return { error: 'Email dan password wajib diisi.', email: typeof email === 'string' ? email : undefined }
+    return { error: 'Email dan kata sandi wajib diisi.', email: typeof email === 'string' ? email : undefined }
   }
 
   let response: Response
@@ -34,7 +34,7 @@ export async function login(
 
   if (!response.ok) {
     if (response.status === 401) {
-      return { error: 'Email atau password salah.', email }
+      return { error: 'Email atau kata sandi salah.', email }
     }
     return { error: 'Terjadi kesalahan saat login. Coba lagi.', email }
   }
@@ -52,67 +52,42 @@ export async function login(
   redirect('/dashboard')
 }
 
-export type RegisterState = {
+export type RegisterInitState = {
   error?: string
-  username?: string
   email?: string
+  sent?: boolean
 }
 
-export async function register(
-  _prevState: RegisterState,
+// Langkah 1 dari pendaftaran: user hanya masukkan email, lalu backend
+// mengirim link verifikasi. Akun baru benar-benar dibuat di /register/complete
+// setelah link itu diklik.
+export async function registerInit(
+  _prevState: RegisterInitState,
   formData: FormData
-): Promise<RegisterState> {
-  const username = formData.get('username')
+): Promise<RegisterInitState> {
   const email = formData.get('email')
-  const password = formData.get('password')
 
-  if (
-    typeof username !== 'string' ||
-    typeof email !== 'string' ||
-    typeof password !== 'string' ||
-    !username ||
-    !email ||
-    !password
-  ) {
-    return {
-      error: 'Semua field wajib diisi.',
-      username: typeof username === 'string' ? username : undefined,
-      email: typeof email === 'string' ? email : undefined,
-    }
-  }
-
-  if (password.length < 8) {
-    return { error: 'Password minimal 8 karakter.', username, email }
+  if (typeof email !== 'string' || !email) {
+    return { error: 'Email wajib diisi.' }
   }
 
   let response: Response
   try {
-    response = await fetch(`${API_URL}/api/auth/register`, {
+    response = await fetch(`${API_URL}/api/auth/register-init`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      // Form ini belum punya field nama tampilan terpisah, jadi username dipakai juga sebagai displayName.
-      body: JSON.stringify({ username, displayName: username, email, password }),
+      body: JSON.stringify({ email }),
     })
   } catch {
-    return { error: 'Tidak bisa terhubung ke server. Coba lagi nanti.', username, email }
+    return { error: 'Tidak bisa terhubung ke server. Coba lagi nanti.', email }
   }
 
   if (!response.ok) {
     if (response.status === 409) {
-      return { error: 'Username atau email sudah dipakai.', username, email }
+      return { error: 'Email sudah terdaftar.', email }
     }
-    return { error: 'Gagal membuat akun. Coba lagi.', username, email }
+    return { error: 'Gagal mengirim email verifikasi. Coba lagi.', email }
   }
 
-  const { token } = (await response.json()) as { token: string }
-
-  const cookieStore = await cookies()
-  cookieStore.set('session', token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    path: '/',
-  })
-
-  redirect('/dashboard')
+  return { email, sent: true }
 }

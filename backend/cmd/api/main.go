@@ -9,8 +9,10 @@ import (
 
 	"tiply/backend/internal/config"
 	"tiply/backend/internal/db"
+	"tiply/backend/internal/email"
 	"tiply/backend/internal/handler"
 	"tiply/backend/internal/user"
+	"tiply/backend/internal/verification"
 )
 
 func main() {
@@ -25,9 +27,12 @@ func main() {
 	defer pool.Close()
 
 	users := user.NewRepository(pool)
-	authHandler := handler.NewAuthHandler(users, cfg.JWTSecret)
+	verifications := verification.NewRepository(pool)
+	emailer := email.NewMailer(cfg.SMTPHost, cfg.SMTPPort, cfg.SMTPLogin, cfg.SMTPPassword, cfg.SenderEmail, cfg.SenderName)
+	authHandler := handler.NewAuthHandler(users, verifications, emailer, cfg.JWTSecret, cfg.FrontendURL)
 	meHandler := handler.NewMeHandler(users)
-	router := handler.NewRouter(authHandler, meHandler, cfg.JWTSecret)
+	avatarHandler := handler.NewAvatarHandler(users, cfg.UploadsDir)
+	router := handler.NewRouter(authHandler, meHandler, avatarHandler, cfg.JWTSecret, cfg.UploadsDir)
 
 	addr := ":" + cfg.Port
 	log.Printf("tip.ly backend listening on %s", addr)

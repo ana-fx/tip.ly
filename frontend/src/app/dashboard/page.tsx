@@ -3,7 +3,6 @@ import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { Wallet, Inbox } from 'lucide-react'
 import { pixelFont } from '@/lib/fonts'
-import { logout } from './actions'
 import { CopyLinkButton } from './copy-link-button'
 
 export const metadata: Metadata = {
@@ -48,21 +47,11 @@ export default async function DashboardPage() {
   return (
     <main className={`min-h-screen flex-1 bg-black px-4 py-10 text-white ${pixelFont.className}`}>
       <div className="mx-auto w-full max-w-3xl">
-        <header className="mb-8 flex items-center justify-between">
-          <div>
-            <p className="text-[10px] text-slate-400">Halo,</p>
-            <h1 className="mt-1 text-lg" style={{ textShadow: '2px 2px 0px #ff00ff' }}>
-              {me.displayName}
-            </h1>
-          </div>
-          <form action={logout}>
-            <button
-              type="submit"
-              className="border-2 border-white px-3 py-1.5 text-[10px] hover:bg-white hover:text-black"
-            >
-              Keluar
-            </button>
-          </form>
+        <header className="mb-8">
+          <p className="text-[10px] text-slate-400">Halo,</p>
+          <h1 className="mt-1 text-lg" style={{ textShadow: '2px 2px 0px #ff00ff' }}>
+            {me.displayName}
+          </h1>
         </header>
 
         <section className="mb-6 flex items-center justify-between border-2 border-white/20 p-5">

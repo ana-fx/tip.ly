@@ -18,6 +18,7 @@ type meResponse struct {
 	Username    string `json:"username"`
 	DisplayName string `json:"displayName"`
 	Email       string `json:"email"`
+	AvatarURL   string `json:"avatarUrl"`
 }
 
 func (h *MeHandler) Me(w http.ResponseWriter, r *http.Request, userID string) {
@@ -35,5 +36,6 @@ func (h *MeHandler) Me(w http.ResponseWriter, r *http.Request, userID string) {
 		Username:    u.Username,
 		DisplayName: u.DisplayName,
 		Email:       u.Email,
+		AvatarURL:   u.AvatarURL,
 	})
 }

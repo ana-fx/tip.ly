@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import AuthSwitch from '@/components/ui/auth-switch'
-import { login, register } from './actions'
+import AuthCard from '@/components/ui/auth-card'
+import { login, registerInit } from './actions'
 
 export const metadata: Metadata = {
   title: 'Masuk — tip.ly',
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 }
 
 export default function LoginPage() {
-  return <AuthSwitch signInAction={login} signUpAction={register} />
+  return <AuthCard signInAction={login} signUpAction={registerInit} />
 }

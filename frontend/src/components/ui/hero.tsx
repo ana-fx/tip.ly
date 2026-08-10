@@ -7,7 +7,7 @@ import { Heart } from 'lucide-react';
 import { pixelFont } from '@/lib/fonts';
 
 // --- Main Hero Component ---
-export const PixelRocketHero = () => {
+export const Hero = () => {
   const textControls = useAnimation();
   const buttonControls = useAnimation();
 
@@ -34,7 +34,7 @@ export const PixelRocketHero = () => {
       <Starfield />
       <HeroNav />
       <div className="relative z-10 text-center px-4">
-        <h1 className="text-5xl font-bold tracking-tighter text-slate-900 md:text-7xl" style={{ textShadow: '3px 3px 0px #ff00ff' }}>
+        <h1 className="text-5xl font-bold tracking-tighter text-white md:text-7xl" style={{ textShadow: '3px 3px 0px #ff00ff' }}>
             {headline.split("").map((char, i) => (
                 <motion.span key={i} custom={i} initial={{ opacity: 0, y: 50 }} animate={textControls} style={{ display: 'inline-block' }}>
                     {char}
