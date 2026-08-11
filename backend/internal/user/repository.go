@@ -78,6 +78,24 @@ func (r *Repository) FindByEmail(ctx context.Context, email string) (*User, erro
 	return u, nil
 }
 
+func (r *Repository) FindByUsername(ctx context.Context, username string) (*User, error) {
+	const q = `
+		SELECT id, username, display_name, email, password_hash, avatar_url, created_at, updated_at
+		FROM users WHERE username = $1`
+
+	u := &User{}
+	err := r.pool.QueryRow(ctx, q, username).Scan(
+		&u.ID, &u.Username, &u.DisplayName, &u.Email, &u.PasswordHash, &u.AvatarURL, &u.CreatedAt, &u.UpdatedAt,
+	)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, ErrNotFound
+		}
+		return nil, err
+	}
+	return u, nil
+}
+
 func (r *Repository) UpdateAvatar(ctx context.Context, id, avatarURL string) error {
 	const q = `UPDATE users SET avatar_url = $1, updated_at = now() WHERE id = $2`
 	_, err := r.pool.Exec(ctx, q, avatarURL, id)

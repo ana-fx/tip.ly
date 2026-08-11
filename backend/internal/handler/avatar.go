@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"time"
 
 	"tiply/backend/internal/user"
 )
@@ -69,7 +70,10 @@ func (h *AvatarHandler) UploadAvatar(w http.ResponseWriter, r *http.Request, use
 		return
 	}
 
-	avatarURL := fmt.Sprintf("/uploads/avatars/%s", filename)
+	// Nama file avatar tetap sama antar-upload (dikunci ke userID), jadi tanpa
+	// query param ini browser/React akan mengira URL-nya tidak berubah dan
+	// tidak me-refresh gambarnya walau isi filenya sudah beda.
+	avatarURL := fmt.Sprintf("/uploads/avatars/%s?v=%d", filename, time.Now().UnixNano())
 	if err := h.users.UpdateAvatar(r.Context(), userID, avatarURL); err != nil {
 		writeError(w, http.StatusInternalServerError, "Gagal memperbarui avatar.")
 		return

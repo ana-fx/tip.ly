@@ -2,7 +2,14 @@ package handler
 
 import "net/http"
 
-func NewRouter(auth *AuthHandler, me *MeHandler, avatar *AvatarHandler, jwtSecret, uploadsDir string) http.Handler {
+func NewRouter(
+	auth *AuthHandler,
+	me *MeHandler,
+	avatar *AvatarHandler,
+	donations *DonationHandler,
+	withdrawals *WithdrawalHandler,
+	jwtSecret, uploadsDir string,
+) http.Handler {
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("POST /api/auth/register-init", auth.RegisterInit)
@@ -11,6 +18,14 @@ func NewRouter(auth *AuthHandler, me *MeHandler, avatar *AvatarHandler, jwtSecre
 	mux.HandleFunc("POST /api/auth/login", auth.Login)
 	mux.HandleFunc("GET /api/me", WithAuth(jwtSecret, me.Me))
 	mux.HandleFunc("POST /api/me/avatar", WithAuth(jwtSecret, avatar.UploadAvatar))
+	mux.HandleFunc("GET /api/me/donations", WithAuth(jwtSecret, donations.ListMine))
+	mux.HandleFunc("GET /api/me/balance", WithAuth(jwtSecret, withdrawals.Balance))
+	mux.HandleFunc("GET /api/me/withdrawals", WithAuth(jwtSecret, withdrawals.ListMine))
+	mux.HandleFunc("POST /api/me/withdrawals", WithAuth(jwtSecret, withdrawals.CreateWithdrawal))
+
+	mux.HandleFunc("GET /api/users/{username}/public", donations.PublicProfile)
+	mux.HandleFunc("POST /api/donations", donations.CreateDonation)
+	mux.HandleFunc("POST /api/donations/notification", donations.HandleNotification)
 
 	mux.Handle("GET /uploads/avatars/", http.StripPrefix("/uploads/avatars/", http.FileServer(http.Dir(uploadsDir))))
 

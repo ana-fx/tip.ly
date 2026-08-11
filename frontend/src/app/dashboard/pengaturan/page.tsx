@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { pixelFont } from '@/lib/fonts'
+import { AvatarUploadForm } from './avatar-upload-form'
 
 export const metadata: Metadata = {
   title: 'Pengaturan — tip.ly',
@@ -14,6 +15,7 @@ type Me = {
   username: string
   displayName: string
   email: string
+  avatarUrl: string
 }
 
 async function getMe(token: string): Promise<Me | null> {
@@ -49,6 +51,13 @@ export default async function PengaturanPage() {
           Pengaturan
         </h1>
 
+        <div className="mb-6">
+          <AvatarUploadForm
+            currentAvatarUrl={me.avatarUrl ? `${API_URL}${me.avatarUrl}` : null}
+            displayName={me.displayName}
+          />
+        </div>
+
         <div className="border-2 border-white/20 p-5">
           <p className="text-[10px] text-slate-400">Username</p>
           <p className="mt-1.5 text-xs">{me.username}</p>
@@ -61,7 +70,7 @@ export default async function PengaturanPage() {
         </div>
 
         <p className="mt-4 text-[9px] leading-relaxed text-slate-500">
-          Mengubah informasi akun belum tersedia. Fitur ini akan ditambahkan di update berikutnya.
+          Mengubah username, nama tampilan, dan email belum tersedia. Fitur ini akan ditambahkan di update berikutnya.
         </p>
       </div>
     </main>

@@ -9,6 +9,8 @@ export type CompleteRegistrationState = {
   username?: string;
 };
 
+const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
+
 interface RegisterCompleteCardProps {
   email: string;
   token: string;
@@ -23,6 +25,7 @@ export default function RegisterCompleteCard({ email, token, completeAction }: R
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [avatarFileName, setAvatarFileName] = useState<string | null>(null);
+  const [avatarError, setAvatarError] = useState<string | null>(null);
 
   return (
     <>
@@ -339,10 +342,21 @@ export default function RegisterCompleteCard({ email, token, completeAction }: R
                 name="avatar"
                 accept="image/png,image/jpeg,image/webp"
                 className="avatar-input"
-                onChange={(e) => setAvatarFileName(e.target.files?.[0]?.name ?? null)}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file && file.size > MAX_AVATAR_BYTES) {
+                    setAvatarError('Ukuran file maksimal 2MB.');
+                    setAvatarFileName(null);
+                    e.target.value = '';
+                    return;
+                  }
+                  setAvatarError(null);
+                  setAvatarFileName(file?.name ?? null);
+                }}
               />
             </label>
             <p className="field-hint">PNG, JPEG, atau WebP, maks 2MB. Boleh dilewati.</p>
+            {avatarError && <p role="alert" className="error-text">{avatarError}</p>}
 
             {state.error && <p role="alert" className="error-text">{state.error}</p>}
 
