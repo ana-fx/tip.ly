@@ -1,14 +1,13 @@
 'use server'
 
 import { redirect } from 'next/navigation'
-import { cookies } from 'next/headers'
+import { API_URL } from '@/lib/api'
+import { setSessionCookie } from '@/lib/session'
 
 export type LoginState = {
   error?: string
   email?: string
 }
-
-const API_URL = process.env.API_URL ?? 'http://localhost:8080'
 
 export async function login(
   _prevState: LoginState,
@@ -41,13 +40,7 @@ export async function login(
 
   const { token } = (await response.json()) as { token: string }
 
-  const cookieStore = await cookies()
-  cookieStore.set('session', token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    path: '/',
-  })
+  await setSessionCookie(token)
 
   redirect('/dashboard')
 }

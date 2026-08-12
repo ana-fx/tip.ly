@@ -3,7 +3,6 @@ package handler
 import (
 	"crypto/rand"
 	"encoding/hex"
-	"encoding/json"
 	"log"
 	"net/http"
 	"strings"
@@ -54,13 +53,12 @@ type tokenResponse struct {
 }
 
 func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
-	var req loginRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "Request tidak valid.")
+	req, ok := decodeJSON[loginRequest](w, r)
+	if !ok {
 		return
 	}
 
-	req.Email = strings.TrimSpace(strings.ToLower(req.Email))
+	req.Email = normalize(req.Email)
 	if req.Email == "" || req.Password == "" {
 		writeError(w, http.StatusBadRequest, "Email dan kata sandi wajib diisi.")
 		return
@@ -94,13 +92,12 @@ type registerInitRequest struct {
 // time-limited verification token, and emails a link the user must open to
 // finish creating the account (set username + password).
 func (h *AuthHandler) RegisterInit(w http.ResponseWriter, r *http.Request) {
-	var req registerInitRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "Request tidak valid.")
+	req, ok := decodeJSON[registerInitRequest](w, r)
+	if !ok {
 		return
 	}
 
-	req.Email = strings.TrimSpace(strings.ToLower(req.Email))
+	req.Email = normalize(req.Email)
 	if req.Email == "" || !strings.Contains(req.Email, "@") {
 		writeError(w, http.StatusBadRequest, "Masukkan email yang valid.")
 		return
@@ -163,13 +160,12 @@ type registerCompleteRequest struct {
 // RegisterComplete finishes the sign-up flow started by RegisterInit: given
 // a still-valid token, it sets the username + password and creates the user.
 func (h *AuthHandler) RegisterComplete(w http.ResponseWriter, r *http.Request) {
-	var req registerCompleteRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "Request tidak valid.")
+	req, ok := decodeJSON[registerCompleteRequest](w, r)
+	if !ok {
 		return
 	}
 
-	req.Username = strings.TrimSpace(strings.ToLower(req.Username))
+	req.Username = normalize(req.Username)
 
 	if req.Token == "" || req.Username == "" || req.Password == "" {
 		writeError(w, http.StatusBadRequest, "Semua field wajib diisi.")

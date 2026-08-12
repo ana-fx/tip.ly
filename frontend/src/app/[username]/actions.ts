@@ -1,5 +1,7 @@
 'use server'
 
+import { API_URL } from '@/lib/api'
+
 export type DonateState = {
   error?: string
   donorName?: string
@@ -8,8 +10,6 @@ export type DonateState = {
   snapToken?: string
   donationId?: string
 }
-
-const API_URL = process.env.API_URL ?? 'http://localhost:8080'
 
 export async function donate(
   username: string,

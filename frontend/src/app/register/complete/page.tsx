@@ -2,14 +2,13 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import RegisterCompleteCard from '@/components/ui/register-complete-card'
 import { pixelFont } from '@/lib/fonts'
+import { API_URL } from '@/lib/api'
 import { completeRegistration } from './actions'
 
 export const metadata: Metadata = {
   title: 'Lengkapi Akun — tip.ly',
   description: 'Lengkapi akun creator tip.ly kamu.',
 }
-
-const API_URL = process.env.API_URL ?? 'http://localhost:8080'
 
 async function resolveToken(token: string): Promise<{ email: string } | null> {
   try {

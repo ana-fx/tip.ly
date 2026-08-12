@@ -40,7 +40,8 @@ func main() {
 	avatarHandler := handler.NewAvatarHandler(users, cfg.UploadsDir)
 	donationHandler := handler.NewDonationHandler(users, donations, midtransClient, cfg.MidtransServerKey)
 	withdrawalHandler := handler.NewWithdrawalHandler(donations, withdrawals)
-	router := handler.NewRouter(authHandler, meHandler, avatarHandler, donationHandler, withdrawalHandler, cfg.JWTSecret, cfg.UploadsDir)
+	overlayHandler := handler.NewOverlayHandler(users, donations)
+	router := handler.NewRouter(authHandler, meHandler, avatarHandler, donationHandler, withdrawalHandler, overlayHandler, cfg.JWTSecret, cfg.UploadsDir)
 
 	addr := ":" + cfg.Port
 	log.Printf("tip.ly backend listening on %s", addr)

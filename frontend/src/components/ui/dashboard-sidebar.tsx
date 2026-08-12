@@ -2,15 +2,17 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Heart, LayoutDashboard, Gift, Wallet, Settings, LogOut } from 'lucide-react';
+import { Heart, LayoutDashboard, Gift, Wallet, Settings, LogOut, type LucideIcon } from 'lucide-react';
 import { pixelFont } from '@/lib/fonts';
 
 const NAV_ITEMS = [
   { href: '/dashboard', label: 'Ringkasan', icon: LayoutDashboard },
-  { href: '/dashboard/donasi', label: 'Donasi', icon: Gift },
-  { href: '/dashboard/penarikan', label: 'Penarikan Dana', icon: Wallet },
-  { href: '/dashboard/pengaturan', label: 'Pengaturan', icon: Settings },
+  { href: '/dashboard/donations', label: 'Donasi', icon: Gift },
+  { href: '/dashboard/withdrawal', label: 'Penarikan Dana', icon: Wallet },
+  { href: '/dashboard/settings', label: 'Pengaturan', icon: Settings },
 ];
+
+type Variant = 'desktop' | 'mobile';
 
 interface DashboardSidebarProps {
   logoutAction: () => Promise<void>;
@@ -32,68 +34,71 @@ export function DashboardSidebar({ logoutAction }: DashboardSidebarProps) {
           </Link>
 
           <nav className="flex flex-col gap-1">
-            {NAV_ITEMS.map((item) => {
-              const active = pathname === item.href;
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`flex items-center gap-2.5 border-2 px-3 py-2.5 text-[10px] transition-colors ${
-                    active
-                      ? 'border-white bg-white text-black'
-                      : 'border-transparent text-slate-300 hover:border-white/20 hover:text-white'
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  {item.label}
-                </Link>
-              );
-            })}
+            {NAV_ITEMS.map((item) => (
+              <NavLink key={item.href} {...item} active={pathname === item.href} variant="desktop" />
+            ))}
           </nav>
         </div>
 
-        <form action={logoutAction}>
-          <button
-            type="submit"
-            className="flex w-full items-center gap-2.5 border-2 border-white/20 px-3 py-2.5 text-[10px] text-slate-300 hover:border-white hover:text-white"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            Keluar
-          </button>
-        </form>
+        <LogoutButton action={logoutAction} variant="desktop" />
       </aside>
 
       {/* Mobile top nav */}
       <nav
         className={`flex gap-1 overflow-x-auto border-b border-white/10 bg-black px-3 py-2.5 md:hidden ${pixelFont.className}`}
       >
-        {NAV_ITEMS.map((item) => {
-          const active = pathname === item.href;
-          const Icon = item.icon;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`flex flex-shrink-0 items-center gap-1.5 border-2 px-2.5 py-1.5 text-[9px] whitespace-nowrap ${
-                active ? 'border-white bg-white text-black' : 'border-white/20 text-slate-300'
-              }`}
-            >
-              <Icon className="h-3 w-3" />
-              {item.label}
-            </Link>
-          );
-        })}
-        <form action={logoutAction} className="flex-shrink-0">
-          <button
-            type="submit"
-            className="flex items-center gap-1.5 border-2 border-white/20 px-2.5 py-1.5 text-[9px] whitespace-nowrap text-slate-300"
-          >
-            <LogOut className="h-3 w-3" />
-            Keluar
-          </button>
-        </form>
+        {NAV_ITEMS.map((item) => (
+          <NavLink key={item.href} {...item} active={pathname === item.href} variant="mobile" />
+        ))}
+        <LogoutButton action={logoutAction} variant="mobile" />
       </nav>
     </>
+  );
+}
+
+interface NavLinkProps {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  active: boolean;
+  variant: Variant;
+}
+
+function NavLink({ href, label, icon: Icon, active, variant }: NavLinkProps) {
+  const isDesktop = variant === 'desktop';
+  const base = isDesktop
+    ? 'flex items-center gap-2.5 border-2 px-3 py-2.5 text-[10px] transition-colors'
+    : 'flex flex-shrink-0 items-center gap-1.5 border-2 px-2.5 py-1.5 text-[9px] whitespace-nowrap';
+  const state = active
+    ? 'border-white bg-white text-black'
+    : isDesktop
+      ? 'border-transparent text-slate-300 hover:border-white/20 hover:text-white'
+      : 'border-white/20 text-slate-300';
+
+  return (
+    <Link href={href} className={`${base} ${state}`}>
+      <Icon className={isDesktop ? 'h-3.5 w-3.5' : 'h-3 w-3'} />
+      {label}
+    </Link>
+  );
+}
+
+function LogoutButton({ action, variant }: { action: () => Promise<void>; variant: Variant }) {
+  const isDesktop = variant === 'desktop';
+
+  return (
+    <form action={action} className={isDesktop ? undefined : 'flex-shrink-0'}>
+      <button
+        type="submit"
+        className={
+          isDesktop
+            ? 'flex w-full items-center gap-2.5 border-2 border-white/20 px-3 py-2.5 text-[10px] text-slate-300 hover:border-white hover:text-white'
+            : 'flex items-center gap-1.5 border-2 border-white/20 px-2.5 py-1.5 text-[9px] whitespace-nowrap text-slate-300'
+        }
+      >
+        <LogOut className={isDesktop ? 'h-3.5 w-3.5' : 'h-3 w-3'} />
+        Keluar
+      </button>
+    </form>
   );
 }

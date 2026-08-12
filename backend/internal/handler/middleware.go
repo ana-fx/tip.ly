@@ -27,3 +27,14 @@ func WithAuth(jwtSecret string, next func(w http.ResponseWriter, r *http.Request
 		next(w, r, claims.UserID)
 	}
 }
+
+// WithCORS allows cross-origin GET requests. It's only needed for the overlay
+// endpoint, which OBS's browser source fetches directly from the page's own
+// origin rather than through a same-origin Next.js server — everything else
+// is called server-side, where CORS doesn't apply.
+func WithCORS(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Access-Control-Allow-Origin", "*")
+		next(w, r)
+	}
+}

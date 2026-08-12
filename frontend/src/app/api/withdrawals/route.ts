@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
+import { API_URL } from '@/lib/api'
 
 // Route Handler biasa, bukan Server Action — sengaja dipakai untuk endpoint
 // ini karena resolusi ID Server Action di versi Next.js ini pernah salah
 // dispatch ke action lain (bug framework, bukan bug logika), jadi dihindari
 // untuk interaksi yang penting seperti penarikan dana.
-const API_URL = process.env.API_URL ?? 'http://localhost:8080'
 
 export async function POST(request: Request) {
   const cookieStore = await cookies()

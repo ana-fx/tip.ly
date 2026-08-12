@@ -15,27 +15,24 @@ func NewMeHandler(users *user.Repository) *MeHandler {
 }
 
 type meResponse struct {
-	Username    string `json:"username"`
-	DisplayName string `json:"displayName"`
-	Email       string `json:"email"`
-	AvatarURL   string `json:"avatarUrl"`
+	Username     string `json:"username"`
+	DisplayName  string `json:"displayName"`
+	Email        string `json:"email"`
+	AvatarURL    string `json:"avatarUrl"`
+	OverlayToken string `json:"overlayToken"`
 }
 
 func (h *MeHandler) Me(w http.ResponseWriter, r *http.Request, userID string) {
 	u, err := h.users.FindByID(r.Context(), userID)
-	if err != nil {
-		if err == user.ErrNotFound {
-			writeError(w, http.StatusNotFound, "User tidak ditemukan.")
-			return
-		}
-		writeError(w, http.StatusInternalServerError, "Gagal mengambil data user.")
+	if writeUserLookupError(w, err, "User tidak ditemukan.", "Gagal mengambil data user.") {
 		return
 	}
 
 	writeJSON(w, http.StatusOK, meResponse{
-		Username:    u.Username,
-		DisplayName: u.DisplayName,
-		Email:       u.Email,
-		AvatarURL:   u.AvatarURL,
+		Username:     u.Username,
+		DisplayName:  u.DisplayName,
+		Email:        u.Email,
+		AvatarURL:    u.AvatarURL,
+		OverlayToken: u.OverlayToken,
 	})
 }

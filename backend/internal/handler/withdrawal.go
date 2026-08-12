@@ -1,9 +1,9 @@
 package handler
 
 import (
-	"encoding/json"
 	"net/http"
 	"strings"
+	"time"
 
 	"tiply/backend/internal/donation"
 	"tiply/backend/internal/withdrawal"
@@ -68,9 +68,8 @@ type withdrawalResponse struct {
 // tim tip.ly (belum ada integrasi payout otomatis), jadi status awal selalu
 // "pending" sampai tim memperbaruinya secara manual.
 func (h *WithdrawalHandler) CreateWithdrawal(w http.ResponseWriter, r *http.Request, userID string) {
-	var req createWithdrawalRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "Request tidak valid.")
+	req, ok := decodeJSON[createWithdrawalRequest](w, r)
+	if !ok {
 		return
 	}
 
@@ -110,7 +109,7 @@ func (h *WithdrawalHandler) CreateWithdrawal(w http.ResponseWriter, r *http.Requ
 		AccountNumber: wd.AccountNumber,
 		AccountHolder: wd.AccountHolder,
 		Status:        wd.Status,
-		CreatedAt:     wd.CreatedAt.Format("2006-01-02T15:04:05Z07:00"),
+		CreatedAt:     wd.CreatedAt.Format(time.RFC3339),
 	})
 }
 
@@ -131,7 +130,7 @@ func (h *WithdrawalHandler) ListMine(w http.ResponseWriter, r *http.Request, use
 			AccountNumber: wd.AccountNumber,
 			AccountHolder: wd.AccountHolder,
 			Status:        wd.Status,
-			CreatedAt:     wd.CreatedAt.Format("2006-01-02T15:04:05Z07:00"),
+			CreatedAt:     wd.CreatedAt.Format(time.RFC3339),
 		})
 	}
 

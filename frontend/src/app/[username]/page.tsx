@@ -1,9 +1,8 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import DonationPage from '@/components/ui/donation-page'
+import { API_URL, avatarSrc } from '@/lib/api'
 import { donate } from './actions'
-
-const API_URL = process.env.API_URL ?? 'http://localhost:8080'
 
 // Halaman lain di root ('login', 'dashboard', 'privacy', 'terms', 'register')
 // sudah punya folder rute masing-masing, jadi Next.js selalu mencocokkan itu
@@ -60,7 +59,7 @@ export default async function UserDonationPage({
     <DonationPage
       displayName={profile.displayName}
       username={profile.username}
-      avatarUrl={profile.avatarUrl ? `${API_URL}${profile.avatarUrl}` : null}
+      avatarUrl={avatarSrc(profile.avatarUrl)}
       donateAction={donateAction}
     />
   )

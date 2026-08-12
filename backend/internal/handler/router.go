@@ -8,6 +8,7 @@ func NewRouter(
 	avatar *AvatarHandler,
 	donations *DonationHandler,
 	withdrawals *WithdrawalHandler,
+	overlay *OverlayHandler,
 	jwtSecret, uploadsDir string,
 ) http.Handler {
 	mux := http.NewServeMux()
@@ -26,6 +27,8 @@ func NewRouter(
 	mux.HandleFunc("GET /api/users/{username}/public", donations.PublicProfile)
 	mux.HandleFunc("POST /api/donations", donations.CreateDonation)
 	mux.HandleFunc("POST /api/donations/notification", donations.HandleNotification)
+
+	mux.HandleFunc("GET /api/overlay/{token}/donations", WithCORS(overlay.ListDonations))
 
 	mux.Handle("GET /uploads/avatars/", http.StripPrefix("/uploads/avatars/", http.FileServer(http.Dir(uploadsDir))))
 

@@ -1,14 +1,13 @@
 'use server'
 
 import { redirect } from 'next/navigation'
-import { cookies } from 'next/headers'
+import { API_URL } from '@/lib/api'
+import { setSessionCookie } from '@/lib/session'
 
 export type CompleteRegistrationState = {
   error?: string
   username?: string
 }
-
-const API_URL = process.env.API_URL ?? 'http://localhost:8080'
 
 // Langkah 2: dari link yang dikirim ke email, user melengkapi akun dengan
 // username + kata sandi. Token yang dipakai untuk memverifikasi email
@@ -85,13 +84,7 @@ export async function completeRegistration(
     }
   }
 
-  const cookieStore = await cookies()
-  cookieStore.set('session', sessionToken, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    path: '/',
-  })
+  await setSessionCookie(sessionToken)
 
   redirect('/dashboard')
 }

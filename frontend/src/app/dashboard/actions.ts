@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation'
 import { cookies } from 'next/headers'
 import { revalidatePath } from 'next/cache'
+import { API_URL } from '@/lib/dashboard-data'
 
 export async function logout() {
   const cookieStore = await cookies()
@@ -15,7 +16,6 @@ export type UpdateAvatarState = {
   success?: boolean
 }
 
-const API_URL = process.env.API_URL ?? 'http://localhost:8080'
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024
 
 export async function updateAvatar(
@@ -54,7 +54,7 @@ export async function updateAvatar(
     return { error: 'Gagal mengunggah foto. Coba lagi.' }
   }
 
-  revalidatePath('/dashboard/pengaturan')
+  revalidatePath('/dashboard/settings')
   revalidatePath('/dashboard')
   return { success: true }
 }

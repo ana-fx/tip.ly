@@ -9,6 +9,7 @@ type User struct {
 	Email        string
 	PasswordHash string
 	AvatarURL    string
+	OverlayToken string
 	CreatedAt    time.Time
 	UpdatedAt    time.Time
 }

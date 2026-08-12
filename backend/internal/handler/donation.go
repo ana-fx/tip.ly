@@ -1,10 +1,10 @@
 package handler
 
 import (
-	"encoding/json"
 	"log"
 	"net/http"
 	"strings"
+	"time"
 
 	"tiply/backend/internal/donation"
 	"tiply/backend/internal/midtrans"
@@ -33,19 +33,14 @@ type publicProfileResponse struct {
 // PublicProfile mengembalikan info creator yang aman ditampilkan ke publik
 // (tanpa email) untuk halaman donasi tip.ly/{username}.
 func (h *DonationHandler) PublicProfile(w http.ResponseWriter, r *http.Request) {
-	username := strings.TrimSpace(strings.ToLower(r.PathValue("username")))
+	username := normalize(r.PathValue("username"))
 	if username == "" {
 		writeError(w, http.StatusBadRequest, "Username wajib diisi.")
 		return
 	}
 
 	u, err := h.users.FindByUsername(r.Context(), username)
-	if err != nil {
-		if err == user.ErrNotFound {
-			writeError(w, http.StatusNotFound, "Creator tidak ditemukan.")
-			return
-		}
-		writeError(w, http.StatusInternalServerError, "Gagal mengambil data creator.")
+	if writeUserLookupError(w, err, "Creator tidak ditemukan.", "Gagal mengambil data creator.") {
 		return
 	}
 
@@ -74,13 +69,12 @@ type createDonationResponse struct {
 // membuka popup pembayaran. Status donasi baru berubah jadi "paid" setelah
 // notifikasi webhook Midtrans diterima di HandleNotification.
 func (h *DonationHandler) CreateDonation(w http.ResponseWriter, r *http.Request) {
-	var req createDonationRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "Request tidak valid.")
+	req, ok := decodeJSON[createDonationRequest](w, r)
+	if !ok {
 		return
 	}
 
-	req.Username = strings.TrimSpace(strings.ToLower(req.Username))
+	req.Username = normalize(req.Username)
 	req.DonorName = strings.TrimSpace(req.DonorName)
 	req.Message = strings.TrimSpace(req.Message)
 
@@ -101,12 +95,7 @@ func (h *DonationHandler) CreateDonation(w http.ResponseWriter, r *http.Request)
 	}
 
 	recipient, err := h.users.FindByUsername(r.Context(), req.Username)
-	if err != nil {
-		if err == user.ErrNotFound {
-			writeError(w, http.StatusNotFound, "Creator tidak ditemukan.")
-			return
-		}
-		writeError(w, http.StatusInternalServerError, "Gagal mengambil data creator.")
+	if writeUserLookupError(w, err, "Creator tidak ditemukan.", "Gagal mengambil data creator.") {
 		return
 	}
 
@@ -139,9 +128,8 @@ type midtransNotification struct {
 // memperbarui status donasi terkait. Signature diverifikasi dulu supaya
 // endpoint ini tidak bisa dipalsukan pihak luar.
 func (h *DonationHandler) HandleNotification(w http.ResponseWriter, r *http.Request) {
-	var n midtransNotification
-	if err := json.NewDecoder(r.Body).Decode(&n); err != nil {
-		writeError(w, http.StatusBadRequest, "Request tidak valid.")
+	n, ok := decodeJSON[midtransNotification](w, r)
+	if !ok {
 		return
 	}
 
@@ -205,7 +193,7 @@ func (h *DonationHandler) ListMine(w http.ResponseWriter, r *http.Request, userI
 			Message:   d.Message,
 			Amount:    d.Amount,
 			Status:    d.Status,
-			CreatedAt: d.CreatedAt.Format("2006-01-02T15:04:05Z07:00"),
+			CreatedAt: d.CreatedAt.Format(time.RFC3339),
 		})
 	}
 
