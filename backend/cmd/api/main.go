@@ -36,12 +36,14 @@ func main() {
 	emailer := email.NewMailer(cfg.SMTPHost, cfg.SMTPPort, cfg.SMTPLogin, cfg.SMTPPassword, cfg.SenderEmail, cfg.SenderName)
 	midtransClient := midtrans.NewClient(cfg.MidtransServerKey, cfg.MidtransProduction)
 	authHandler := handler.NewAuthHandler(users, verifications, emailer, cfg.JWTSecret, cfg.FrontendURL)
-	meHandler := handler.NewMeHandler(users)
+	meHandler := handler.NewMeHandler(users, donations)
 	avatarHandler := handler.NewAvatarHandler(users, cfg.UploadsDir)
 	donationHandler := handler.NewDonationHandler(users, donations, midtransClient, cfg.MidtransServerKey)
 	withdrawalHandler := handler.NewWithdrawalHandler(donations, withdrawals)
 	overlayHandler := handler.NewOverlayHandler(users, donations)
-	router := handler.NewRouter(authHandler, meHandler, avatarHandler, donationHandler, withdrawalHandler, overlayHandler, cfg.JWTSecret, cfg.UploadsDir)
+	adminHandler := handler.NewAdminHandler(users, donations, withdrawals)
+	goalHandler := handler.NewGoalHandler(users)
+	router := handler.NewRouter(authHandler, meHandler, avatarHandler, donationHandler, withdrawalHandler, overlayHandler, adminHandler, goalHandler, users, cfg.JWTSecret, cfg.UploadsDir)
 
 	addr := ":" + cfg.Port
 	log.Printf("tip.ly backend listening on %s", addr)

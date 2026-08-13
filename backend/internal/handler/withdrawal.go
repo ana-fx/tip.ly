@@ -3,7 +3,6 @@ package handler
 import (
 	"net/http"
 	"strings"
-	"time"
 
 	"tiply/backend/internal/donation"
 	"tiply/backend/internal/withdrawal"
@@ -64,6 +63,21 @@ type withdrawalResponse struct {
 	CreatedAt     string `json:"createdAt"`
 }
 
+// toWithdrawalResponse is the one place a withdrawal.Withdrawal becomes
+// JSON — shared by the creator's own withdrawal list and (via embedding)
+// the admin withdrawal list, so both views format fields the same way.
+func toWithdrawalResponse(wd withdrawal.Withdrawal) withdrawalResponse {
+	return withdrawalResponse{
+		ID:            wd.ID,
+		Amount:        wd.Amount,
+		BankName:      wd.BankName,
+		AccountNumber: wd.AccountNumber,
+		AccountHolder: wd.AccountHolder,
+		Status:        wd.Status,
+		CreatedAt:     formatTimestamp(wd.CreatedAt),
+	}
+}
+
 // CreateWithdrawal mencatat permintaan pencairan dana. Diproses manual oleh
 // tim tip.ly (belum ada integrasi payout otomatis), jadi status awal selalu
 // "pending" sampai tim memperbaruinya secara manual.
@@ -102,15 +116,7 @@ func (h *WithdrawalHandler) CreateWithdrawal(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	writeJSON(w, http.StatusCreated, withdrawalResponse{
-		ID:            wd.ID,
-		Amount:        wd.Amount,
-		BankName:      wd.BankName,
-		AccountNumber: wd.AccountNumber,
-		AccountHolder: wd.AccountHolder,
-		Status:        wd.Status,
-		CreatedAt:     wd.CreatedAt.Format(time.RFC3339),
-	})
+	writeJSON(w, http.StatusCreated, toWithdrawalResponse(*wd))
 }
 
 // ListMine mengembalikan riwayat permintaan penarikan dana user yang login.
@@ -123,15 +129,7 @@ func (h *WithdrawalHandler) ListMine(w http.ResponseWriter, r *http.Request, use
 
 	res := make([]withdrawalResponse, 0, len(withdrawals))
 	for _, wd := range withdrawals {
-		res = append(res, withdrawalResponse{
-			ID:            wd.ID,
-			Amount:        wd.Amount,
-			BankName:      wd.BankName,
-			AccountNumber: wd.AccountNumber,
-			AccountHolder: wd.AccountHolder,
-			Status:        wd.Status,
-			CreatedAt:     wd.CreatedAt.Format(time.RFC3339),
-		})
+		res = append(res, toWithdrawalResponse(*wd))
 	}
 
 	writeJSON(w, http.StatusOK, res)

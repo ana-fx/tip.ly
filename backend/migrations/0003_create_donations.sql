@@ -5,6 +5,8 @@ CREATE TABLE donations (
     message TEXT NOT NULL DEFAULT '',
     amount BIGINT NOT NULL,
     status TEXT NOT NULL DEFAULT 'pending',
+    deleted_at TIMESTAMPTZ,
+    replay_requested_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 

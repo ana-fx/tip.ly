@@ -15,7 +15,6 @@ type Config struct {
 	FrontendURL        string
 	UploadsDir         string
 	MidtransServerKey  string
-	MidtransClientKey  string
 	MidtransProduction bool
 }
 
@@ -33,7 +32,6 @@ func Load() Config {
 		FrontendURL:        getenv("FRONTEND_URL", "http://localhost:3000"),
 		UploadsDir:         getenv("UPLOADS_DIR", "uploads/avatars"),
 		MidtransServerKey:  getenv("MIDTRANS_SERVER_KEY", ""),
-		MidtransClientKey:  getenv("MIDTRANS_CLIENT_KEY", ""),
 		MidtransProduction: getenv("MIDTRANS_IS_PRODUCTION", "false") == "true",
 	}
 }

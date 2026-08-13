@@ -11,6 +11,9 @@ type PublicProfile = {
   username: string
   displayName: string
   avatarUrl: string
+  goalAmount: number
+  goalLabel: string
+  goalProgress: number
 }
 
 async function getPublicProfile(username: string): Promise<PublicProfile | null> {
@@ -61,6 +64,9 @@ export default async function UserDonationPage({
       username={profile.username}
       avatarUrl={avatarSrc(profile.avatarUrl)}
       donateAction={donateAction}
+      goalAmount={profile.goalAmount}
+      goalLabel={profile.goalLabel}
+      goalProgress={profile.goalProgress}
     />
   )
 }

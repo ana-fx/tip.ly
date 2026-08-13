@@ -1,32 +1,13 @@
 "use client";
 
-import React, { useEffect } from 'react';
+import React from 'react';
 import Link from 'next/link';
-import { motion, useAnimation } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Heart } from 'lucide-react';
 import { pixelFont } from '@/lib/fonts';
 
 // --- Main Hero Component ---
 export const Hero = () => {
-  const textControls = useAnimation();
-  const buttonControls = useAnimation();
-
-  useEffect(() => {
-    textControls.start(i => ({
-      opacity: 1,
-      y: 0,
-      transition: {
-        delay: i * 0.05 + 1.5,
-        duration: 1.2,
-        ease: [0.2, 0.65, 0.3, 0.9]
-      }
-    }));
-    buttonControls.start({
-        opacity: 1,
-        transition: { delay: 2.5, duration: 1 }
-    });
-  }, [textControls, buttonControls]);
-
   const headline = "Dukung Kreator!";
 
   return (
@@ -36,20 +17,31 @@ export const Hero = () => {
       <div className="relative z-10 text-center px-4">
         <h1 className="text-5xl font-bold tracking-tighter text-white md:text-7xl" style={{ textShadow: '3px 3px 0px #ff00ff' }}>
             {headline.split("").map((char, i) => (
-                <motion.span key={i} custom={i} initial={{ opacity: 0, y: 50 }} animate={textControls} style={{ display: 'inline-block' }}>
+                <motion.span
+                  key={i}
+                  initial={{ opacity: 0, y: 50 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.05 + 1.5, duration: 1.2, ease: [0.2, 0.65, 0.3, 0.9] }}
+                  style={{ display: 'inline-block' }}
+                >
                     {char}
                 </motion.span>
             ))}
         </h1>
         <motion.p
-          custom={headline.length}
           initial={{ opacity: 0, y: 30 }}
-          animate={textControls}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: headline.length * 0.05 + 1.5, duration: 1.2, ease: [0.2, 0.65, 0.3, 0.9] }}
           className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-slate-300"
         >
           Kirim dukungan langsung ke streamer, musisi, dan kreator favoritmu — cepat, mudah, dan notifikasinya real-time.
         </motion.p>
-        <motion.div initial={{ opacity: 0 }} animate={buttonControls} className="mt-10">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 2.5, duration: 1 }}
+          className="mt-10"
+        >
           <Link
             href="/login"
             className="inline-block rounded-none border-2 border-white bg-black px-8 py-4 font-semibold text-white transition-all hover:bg-white hover:text-black"

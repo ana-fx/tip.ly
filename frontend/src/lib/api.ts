@@ -8,3 +8,19 @@ export const PUBLIC_API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localho
 export function avatarSrc(avatarUrl: string): string | null {
   return avatarUrl ? `${API_URL}${avatarUrl}` : null
 }
+
+// Shared GET-with-Bearer-token fetcher for server components: on any failure
+// (network error, non-2xx) it resolves to `fallback` rather than throwing, so
+// callers can render an empty/default state instead of crashing the page.
+export async function authedFetch<T>(path: string, token: string, fallback: T): Promise<T> {
+  try {
+    const response = await fetch(`${API_URL}${path}`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: 'no-store',
+    })
+    if (!response.ok) return fallback
+    return (await response.json()) as T
+  } catch {
+    return fallback
+  }
+}

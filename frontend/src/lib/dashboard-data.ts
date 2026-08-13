@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { API_URL } from './api'
+import { authedFetch } from './api'
 
 export { API_URL, PUBLIC_API_URL, avatarSrc } from './api'
 
@@ -9,7 +9,14 @@ export type Me = {
   email: string
   avatarUrl: string
   overlayToken: string
+  isAdmin: boolean
+  alertPosition: AlertPosition
+  goalAmount: number
+  goalLabel: string
+  goalProgress: number
 }
+
+export type AlertPosition = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'center'
 
 export type Donation = {
   id: string
@@ -28,19 +35,6 @@ export type Withdrawal = {
   accountHolder: string
   status: string
   createdAt: string
-}
-
-async function authedFetch<T>(path: string, token: string, fallback: T): Promise<T> {
-  try {
-    const response = await fetch(`${API_URL}${path}`, {
-      headers: { Authorization: `Bearer ${token}` },
-      cache: 'no-store',
-    })
-    if (!response.ok) return fallback
-    return (await response.json()) as T
-  } catch {
-    return fallback
-  }
 }
 
 export function getMe(token: string): Promise<Me | null> {

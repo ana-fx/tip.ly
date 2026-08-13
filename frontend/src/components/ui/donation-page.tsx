@@ -4,6 +4,7 @@ import { useActionState, useEffect, useState } from 'react';
 import Script from 'next/script';
 import { Heart, User as UserIcon } from 'lucide-react';
 import { pixelFont } from '@/lib/fonts';
+import { GoalProgressBar } from '@/components/ui/goal-progress-bar';
 import type { DonateState } from '@/app/[username]/actions';
 
 const QUICK_AMOUNTS = [10000, 20000, 50000, 100000];
@@ -38,11 +39,22 @@ interface DonationPageProps {
   username: string;
   avatarUrl: string | null;
   donateAction: (prevState: DonateState, formData: FormData) => Promise<DonateState>;
+  goalAmount?: number;
+  goalLabel?: string;
+  goalProgress?: number;
 }
 
 type PaymentResult = 'success' | 'pending' | 'error' | null;
 
-export default function DonationPage({ displayName, username, avatarUrl, donateAction }: DonationPageProps) {
+export default function DonationPage({
+  displayName,
+  username,
+  avatarUrl,
+  donateAction,
+  goalAmount = 0,
+  goalLabel = '',
+  goalProgress = 0,
+}: DonationPageProps) {
   const [state, formAction, pending] = useActionState(donateAction, {});
   const [amount, setAmount] = useState<string>('');
   const [paymentResult, setPaymentResult] = useState<PaymentResult>(null);
@@ -85,6 +97,8 @@ export default function DonationPage({ displayName, username, avatarUrl, donateA
           </h1>
           <span className="text-[10px] text-cyan-300">tip.ly/{username}</span>
         </div>
+
+        <GoalProgressBar label={goalLabel} amount={goalAmount} progress={goalProgress} className="mb-6" />
 
         {paymentResult === 'success' && (
           <div className="py-5 text-center">

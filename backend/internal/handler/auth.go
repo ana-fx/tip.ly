@@ -75,6 +75,11 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if u.Suspended {
+		writeError(w, http.StatusForbidden, "Akun kamu telah disuspend. Hubungi admin untuk informasi lebih lanjut.")
+		return
+	}
+
 	token, err := auth.IssueToken(h.jwtSecret, u.ID, tokenTTL)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "Gagal membuat sesi.")

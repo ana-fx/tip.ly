@@ -2,9 +2,10 @@ package handler
 
 import (
 	"log"
+	"math"
 	"net/http"
+	"strconv"
 	"strings"
-	"time"
 
 	"tiply/backend/internal/donation"
 	"tiply/backend/internal/midtrans"
@@ -28,6 +29,7 @@ type publicProfileResponse struct {
 	Username    string `json:"username"`
 	DisplayName string `json:"displayName"`
 	AvatarURL   string `json:"avatarUrl"`
+	goalFields
 }
 
 // PublicProfile mengembalikan info creator yang aman ditampilkan ke publik
@@ -44,10 +46,17 @@ func (h *DonationHandler) PublicProfile(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
+	goal, err := computeGoal(r.Context(), h.donations, u)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "Gagal mengambil data creator.")
+		return
+	}
+
 	writeJSON(w, http.StatusOK, publicProfileResponse{
 		Username:    u.Username,
 		DisplayName: u.DisplayName,
 		AvatarURL:   u.AvatarURL,
+		goalFields:  goal,
 	})
 }
 
@@ -126,7 +135,8 @@ type midtransNotification struct {
 
 // HandleNotification menerima webhook status pembayaran dari Midtrans dan
 // memperbarui status donasi terkait. Signature diverifikasi dulu supaya
-// endpoint ini tidak bisa dipalsukan pihak luar.
+// endpoint ini tidak bisa dipalsukan pihak luar, lalu gross_amount dicocokkan
+// ke nominal donasi yang tersimpan sebagai lapisan pertahanan tambahan.
 func (h *DonationHandler) HandleNotification(w http.ResponseWriter, r *http.Request) {
 	n, ok := decodeJSON[midtransNotification](w, r)
 	if !ok {
@@ -135,6 +145,19 @@ func (h *DonationHandler) HandleNotification(w http.ResponseWriter, r *http.Requ
 
 	if !midtrans.VerifySignature(h.serverKey, n.OrderID, n.StatusCode, n.GrossAmount, n.SignatureKey) {
 		writeError(w, http.StatusForbidden, "Signature tidak valid.")
+		return
+	}
+
+	d, err := h.donations.FindByID(r.Context(), n.OrderID)
+	if err != nil {
+		writeError(w, http.StatusNotFound, "Donasi tidak ditemukan.")
+		return
+	}
+
+	grossAmount, err := strconv.ParseFloat(n.GrossAmount, 64)
+	if err != nil || int64(math.Round(grossAmount)) != d.Amount {
+		log.Printf("notification: gross_amount mismatch for %s: got %q, expected %d", n.OrderID, n.GrossAmount, d.Amount)
+		writeError(w, http.StatusBadRequest, "Nominal tidak sesuai.")
 		return
 	}
 
@@ -176,6 +199,20 @@ type donationResponse struct {
 	CreatedAt string `json:"createdAt"`
 }
 
+// toDonationResponse is the one place a donation.Donation becomes JSON —
+// shared by the creator's own donation list, the overlay poller, and (via
+// embedding) the admin donation list, so every view formats fields the same way.
+func toDonationResponse(d donation.Donation) donationResponse {
+	return donationResponse{
+		ID:        d.ID,
+		DonorName: d.DonorName,
+		Message:   d.Message,
+		Amount:    d.Amount,
+		Status:    d.Status,
+		CreatedAt: formatTimestamp(d.CreatedAt),
+	}
+}
+
 // ListMine mengembalikan donasi terbaru yang diterima user yang sedang
 // login, dipakai di dashboard "Donasi Terbaru".
 func (h *DonationHandler) ListMine(w http.ResponseWriter, r *http.Request, userID string) {
@@ -187,15 +224,26 @@ func (h *DonationHandler) ListMine(w http.ResponseWriter, r *http.Request, userI
 
 	res := make([]donationResponse, 0, len(donations))
 	for _, d := range donations {
-		res = append(res, donationResponse{
-			ID:        d.ID,
-			DonorName: d.DonorName,
-			Message:   d.Message,
-			Amount:    d.Amount,
-			Status:    d.Status,
-			CreatedAt: d.CreatedAt.Format(time.RFC3339),
-		})
+		res = append(res, toDonationResponse(*d))
 	}
 
 	writeJSON(w, http.StatusOK, res)
+}
+
+// Replay flags a donation the creator already received to be shown again on
+// their OBS overlay — for when they missed reading it live.
+func (h *DonationHandler) Replay(w http.ResponseWriter, r *http.Request, userID string) {
+	id := r.PathValue("id")
+
+	ok, err := h.donations.MarkReplay(r.Context(), id, userID)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "Gagal menampilkan ulang donasi.")
+		return
+	}
+	if !ok {
+		writeError(w, http.StatusNotFound, "Donasi tidak ditemukan.")
+		return
+	}
+
+	writeJSON(w, http.StatusOK, map[string]bool{"replayed": true})
 }

@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"tiply/backend/internal/auth"
+	"tiply/backend/internal/user"
 )
 
 // WithAuth wraps a handler that needs the caller's user ID, extracted from a
@@ -26,6 +27,20 @@ func WithAuth(jwtSecret string, next func(w http.ResponseWriter, r *http.Request
 
 		next(w, r, claims.UserID)
 	}
+}
+
+// WithAdmin builds on WithAuth: it resolves the caller's user record and
+// rejects the request unless is_admin is set, so admin-only routes stay
+// protected even though the JWT itself carries no role information.
+func WithAdmin(jwtSecret string, users *user.Repository, next http.HandlerFunc) http.HandlerFunc {
+	return WithAuth(jwtSecret, func(w http.ResponseWriter, r *http.Request, userID string) {
+		u, err := users.FindByID(r.Context(), userID)
+		if err != nil || !u.IsAdmin {
+			writeError(w, http.StatusForbidden, "Akses ditolak.")
+			return
+		}
+		next(w, r)
+	})
 }
 
 // WithCORS allows cross-origin GET requests. It's only needed for the overlay
